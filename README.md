@@ -93,7 +93,7 @@ samling pick 100 --older-than 1y --no-open
 samling sync
 ```
 
-`list` is the non-committing preview; `pick` always commits.
+`list` is the non-committing preview; `pick` always commits. `pick` opens at most 50 tabs at once (`pick --no-open` and `list` are uncapped).
 
 ## Dead links
 

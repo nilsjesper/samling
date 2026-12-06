@@ -90,6 +90,8 @@ func TestSinceErrors(t *testing.T) {
 		{[]string{"10", "--since", "2026-4", "--newer-than", "7d"}, "both set a lower bound"},
 		{[]string{"10", "--since", "2026-13"}, "invalid date"},
 		{[]string{"10", "2026"}, "for a date filter use --since 2026"},
+		{[]string{"2026"}, "for a date filter use --since 2026"},
+		{[]string{"2026", "10"}, "for a date filter use --since 2026"},
 		{[]string{"10", "2026-4"}, "for a date filter use --since 2026-4"},
 		{[]string{"2026-4", "10"}, "for a date filter use --since 2026-4"},
 		{[]string{"10", "2026-13"}, "for a date filter use --since 2026-13"},

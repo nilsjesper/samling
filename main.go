@@ -108,6 +108,7 @@ Commands:
 Pick and list take the count as a bare argument (default 1):
   samling pick 20
   samling list 5 --older-than 1y
+Pick opens at most 50 tabs at once; use 'list' or '--no-open' for more.
 
 Pick and list flags:
   --folder NAME      Only articles in this folder (as stored locally)
@@ -179,6 +180,11 @@ nothing but the picked articles' own addresses, to check the links.
 
 // --- pick / list ----------------------------------------------------------------
 
+// maxOpenTabs caps how many browser tabs `pick` will open in one run so a
+// typo (or bare year) cannot freeze the machine. `list` and `--no-open` print
+// or mark read locally without opening tabs, so they are uncapped.
+const maxOpenTabs = 50
+
 func cmdPick(args []string, open bool) error {
 	name := "pick"
 	if !open {
@@ -202,7 +208,7 @@ func cmdPick(args []string, open bool) error {
 	// non-flag argument, so anything after it would be silently ignored.
 	leading := -1
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
-		if v, err := strconv.Atoi(args[0]); err == nil {
+		if v, err := strconv.Atoi(args[0]); err == nil && !isYear(args[0]) {
 			leading, args = v, args[1:]
 		}
 	}
@@ -226,6 +232,11 @@ func cmdPick(args []string, open bool) error {
 		return err
 	}
 	*n = count
+
+	shouldOpen := open && !*noOpen
+	if shouldOpen && count > maxOpenTabs {
+		return fmt.Errorf("pick opens at most %d tabs at once (got %d; use `list` or `pick --no-open` for larger batches)", maxOpenTabs, count)
+	}
 
 	if *starred && *unstarred {
 		return errors.New("--starred and --unstarred are mutually exclusive")
@@ -284,7 +295,6 @@ func cmdPick(args []string, open bool) error {
 	// you burn down a chunk you have no intention of reading. `list` is the
 	// non-committing preview.
 	commit := open
-	shouldOpen := open && !*noOpen
 
 	// Commit the state change before opening anything, so an interrupted run
 	// can't serve the same article twice. `samling undo` reverses it.
