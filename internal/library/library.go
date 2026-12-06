@@ -457,6 +457,7 @@ type Filter struct {
 	Folder    string        // match Bookmark.Folder exactly; empty matches all
 	OlderThan time.Duration // saved at least this long ago
 	NewerThan time.Duration // saved at most this long ago
+	Since     time.Time     // saved at or after this instant; zero matches all
 	Domain    string        // hostname suffix match, e.g. "nytimes.com"
 	Starred   *bool         // nil matches all
 	MinKept   int           // kept (samlingN) at least this many times; 0 matches all
@@ -477,6 +478,9 @@ func (f Filter) Match(b Bookmark) bool {
 		return false
 	}
 	if f.NewerThan > 0 && (b.Age() > f.NewerThan || b.Time <= 0) {
+		return false
+	}
+	if !f.Since.IsZero() && (b.Time <= 0 || time.Unix(b.Time, 0).Before(f.Since)) {
 		return false
 	}
 	if f.Domain != "" {

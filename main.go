@@ -114,6 +114,11 @@ Pick and list flags:
   --domain HOST      Only articles from this host, e.g. nytimes.com
   --older-than SPAN  Only articles saved at least SPAN ago, e.g. 90d, 2w, 36h
   --newer-than SPAN  Only articles saved within the last SPAN
+  --since DATE       Only articles saved on or after DATE: 2026, 2026-4 or
+                     2026-4-15. Partial dates start at local midnight, so
+                     --since 2026 keeps everything saved in 2026 or later.
+                     Give it with the flag: samling pick 10 --since 2026-4.
+                     Dates are not accepted as bare arguments.
   --starred          Only starred articles
   --unstarred        Only unstarred articles
   --kept [K]         Only articles kept at least K times (default 1), e.g.
@@ -185,6 +190,7 @@ func cmdPick(args []string, open bool) error {
 	domain := fs.String("domain", "", "only articles from this host")
 	olderThan := fs.String("older-than", "", "only articles saved at least this long ago (90d, 2w, 36h)")
 	newerThan := fs.String("newer-than", "", "only articles saved within this long")
+	since := fs.String("since", "", "only articles saved on or after a date (2026, 2026-4, 2026-4-15)")
 	starred := fs.Bool("starred", false, "only starred articles")
 	unstarred := fs.Bool("unstarred", false, "only unstarred articles")
 	seed := fs.Int64("seed", 0, "reproducible shuffle")
@@ -203,6 +209,18 @@ func cmdPick(args []string, open bool) error {
 	if err := fs.Parse(joinKeptValue(args)); err != nil {
 		return err
 	}
+	// Dates are given with --since, never as bare arguments, so a date-looking
+	// leftover is a mistake worth explaining.
+	if *since == "" {
+		if a := dateArg(fs.Args()); a != "" {
+			return fmt.Errorf("unexpected argument %q (for a date filter use --since %s)", a, a)
+		}
+	}
+	date := strings.TrimSpace(*since)
+	if date != "" && strings.TrimSpace(*newerThan) != "" {
+		return errors.New("--since and --newer-than both set a lower bound; give one")
+	}
+
 	count, err := resolvePickCount(leading, *n, fs.Args())
 	if err != nil {
 		return err
@@ -218,6 +236,9 @@ func cmdPick(args []string, open bool) error {
 		return err
 	}
 	if filter.NewerThan, err = parseSpan(*newerThan); err != nil {
+		return err
+	}
+	if filter.Since, err = parseSince(date); err != nil {
 		return err
 	}
 	switch {
@@ -466,6 +487,60 @@ func parseSpan(s string) (time.Duration, error) {
 		return 0, fmt.Errorf("invalid duration %q (try 90d, 2w, or 36h)", s)
 	}
 	return d, nil
+}
+
+// parseSince accepts a year, month or full date: "2026", "2026-4", "2026-4-15".
+// A partial date means the start of that period, in local time, so `--since
+// 2026` keeps everything saved in 2026 or later.
+func parseSince(s string) (time.Time, error) {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return time.Time{}, nil
+	}
+	for _, layout := range []string{"2006-1-2", "2006-1", "2006"} {
+		if t, err := time.ParseInLocation(layout, s, time.Local); err == nil {
+			return t, nil
+		}
+	}
+	return time.Time{}, fmt.Errorf("invalid date %q (use 2026, 2026-4, or 2026-4-15)", s)
+}
+
+// isYear reports whether s is a bare four-digit year.
+func isYear(s string) bool {
+	if len(s) != 4 {
+		return false
+	}
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// looksLikeDate reports whether s is shaped like a partial date: digits and
+// dashes, starting with a digit.
+func looksLikeDate(s string) bool {
+	if len(s) < 4 || s[0] < '0' || s[0] > '9' || !strings.Contains(s, "-") {
+		return false
+	}
+	for _, r := range s {
+		if (r < '0' || r > '9') && r != '-' {
+			return false
+		}
+	}
+	return true
+}
+
+// dateArg returns the first positional that looks like a date, so an error can
+// point at --since. Dates are only accepted as the flag's value.
+func dateArg(args []string) string {
+	for _, a := range args {
+		if isYear(a) || looksLikeDate(a) {
+			return a
+		}
+	}
+	return ""
 }
 
 func prompt(msg string) (string, error) {
