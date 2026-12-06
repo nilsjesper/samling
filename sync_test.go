@@ -966,3 +966,24 @@ func TestPickCountArgument(t *testing.T) {
 		})
 	}
 }
+
+func TestPickTabCap(t *testing.T) {
+	survivorHome(t)
+	if err := cmdPick([]string{"51"}, true); err == nil || !strings.Contains(err.Error(), "at most 50 tabs") {
+		t.Errorf("pick 51: err = %v, want tab cap error", err)
+	}
+	for _, tc := range []struct {
+		name string
+		args []string
+		open bool
+	}{
+		{"pick 50", []string{"50"}, true},
+		{"pick --no-open", []string{"51", "--no-open"}, true},
+		{"list", []string{"51"}, false},
+	} {
+		err := cmdPick(tc.args, tc.open)
+		if err == nil || !strings.Contains(err.Error(), "local library is empty") {
+			t.Errorf("%s: err = %v, want empty-library error (past tab cap)", tc.name, err)
+		}
+	}
+}

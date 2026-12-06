@@ -93,7 +93,7 @@ samling pick 100 --older-than 1y --no-open
 samling sync
 ```
 
-`list` is the non-committing preview; `pick` always commits.
+`list` is the non-committing preview; `pick` always commits. `pick` opens at most 50 tabs at once (`pick --no-open` and `list` are uncapped).
 
 ## Dead links
 
@@ -239,10 +239,20 @@ samling pick --starred                     # or --unstarred
 samling list 10 --seed 42                  # reproducible shuffle
 samling pick --folder 1234567              # a folder id from `samling folders`
 samling pick 3 --kept 2                    # only articles re-saved twice or more
+samling pick 5 --since 2026-1              # saved in 2026 or later
+samling pick 10 --since 2026-4             # since April 2026
+samling pick 10 --since 2026               # since January 2026
 ```
 
 Spans accept `d`, `w` and `y` on top of Go's duration syntax: `90d`, `2w`,
 `1y`, `36h`, `30m`.
+
+`--since` takes a year, month or full date — `2026`, `2026-4`, `2026-4-15` —
+and keeps articles saved at or after the start of that period, in local time.
+The date must be given with the flag; it is not accepted as a bare argument.
+Like `--older-than` it filters on save time, so re-saving an article moves it
+into a recent window. It can't be combined with `--newer-than`, since both are
+lower bounds; `--since 2026 --older-than 1y` is a date range.
 
 A number right after `--kept` is its value, so `samling pick --kept 2` picks
 one article kept at least twice. To combine a bare `--kept` with a count, put

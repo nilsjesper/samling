@@ -212,6 +212,36 @@ func TestFilters(t *testing.T) {
 	}
 }
 
+// Since is an absolute cutoff: at or after it, and inclusive. Bookmarks with
+// no save time cannot satisfy it.
+func TestSinceFilter(t *testing.T) {
+	cutoff := time.Date(2026, 4, 1, 0, 0, 0, 0, time.Local)
+	l := New()
+	for _, b := range []Bookmark{
+		{ID: "before", Time: cutoff.Add(-time.Nanosecond).Unix()},
+		{ID: "boundary", Time: cutoff.Unix()},
+		{ID: "after", Time: cutoff.Add(time.Hour).Unix()},
+		{ID: "unknown"},
+	} {
+		l.Bookmarks[b.ID] = b
+	}
+
+	got := l.Candidates(Filter{Since: cutoff})
+	want := []string{"after", "boundary"} // Candidates sorts by id
+	if len(got) != len(want) {
+		t.Fatalf("got %d candidates, want %d", len(got), len(want))
+	}
+	for i, b := range got {
+		if b.ID != want[i] {
+			t.Errorf("candidate %d = %s, want %s", i, b.ID, want[i])
+		}
+	}
+
+	if n := len(l.Candidates(Filter{})); n != 4 {
+		t.Errorf("a zero Since matched %d bookmarks, want all 4", n)
+	}
+}
+
 func TestHost(t *testing.T) {
 	for _, tc := range []struct{ url, want string }{
 		{"https://www.NYTimes.com/x", "nytimes.com"},
