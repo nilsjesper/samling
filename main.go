@@ -350,6 +350,9 @@ func cmdStatus(args []string) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
+	if *top < 0 {
+		return fmt.Errorf("--domains must be 0 or more (got %d)", *top)
+	}
 
 	lib, err := library.Load(library.DefaultPath())
 	if err != nil {

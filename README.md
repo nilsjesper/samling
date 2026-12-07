@@ -102,7 +102,7 @@ article. For three articles kept at least once, put the count first:
 
 | Command | |
 |---|---|
-| `samling login` | Sign in and save an access token |
+| `samling login --token` | Save a token from "Generate access token" (or omit `--token` for [browser sign-in](#browser-sign-in)) |
 | `samling sync` | Archive picked articles, then refresh the local mirror |
 | `samling pick N` | Open N random unread articles and mark them read locally |
 | `samling list N` | Same selection as `pick`, printed, nothing marked |
