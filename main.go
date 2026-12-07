@@ -131,6 +131,9 @@ Pick and list flags:
                      whose link is dead (404, 410, no such domain) and sync
                      tags them samling-dead; list only reports them
 
+Status flags:
+  --domains N        How many top domains to show (default 5, 0 for none)
+
 Survivors flags:
   N                  Show at most N (default all)
   --min K            Only articles kept at least K times (default 1)
@@ -346,6 +349,9 @@ func cmdStatus(args []string) error {
 	top := fs.Int("domains", 5, "how many top domains to show (0 for none)")
 	if err := fs.Parse(args); err != nil {
 		return err
+	}
+	if *top < 0 {
+		return fmt.Errorf("--domains must be 0 or more (got %d)", *top)
 	}
 
 	lib, err := library.Load(library.DefaultPath())
