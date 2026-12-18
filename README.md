@@ -4,6 +4,8 @@ Open random articles from your Instapaper Unread list, then archive them on the
 next sync. A reading list is ordered and its top goes stale, so a large backlog
 just grows; picking at random gets you into the rest of it.
 
+![samling pick 10 opens ten random articles; after re-saving three, samling sync keeps those and archives the other seven](demo.gif)
+
 ## Inspiration
 
 A port of [pickpocket](https://github.com/tiagoamaro/pickpocket-rust) (a Pocket
