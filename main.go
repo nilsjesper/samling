@@ -55,6 +55,8 @@ func main() {
 		err = cmdUndo(args)
 	case "folders":
 		err = cmdFolders(args)
+	case "update":
+		err = cmdUpdate(args)
 	case "help", "-h", "--help":
 		usage(os.Stdout)
 		return
@@ -103,6 +105,7 @@ Commands:
   survivors List the articles you keep re-saving, most-kept first
   undo      Put the most recent pick back (only works before the next sync)
   folders   List your Instapaper folder ids
+  update    Install the latest samling with go install
   version   Print the version
 
 Pick and list take the count as a bare argument (default 1):
@@ -150,6 +153,9 @@ Login flags:
                      turns it off for new sign-ins on 2027-09-30
   --username NAME    With --password: skip the username prompt
 
+Update flags:
+  --check            Report whether a newer version exists, install nothing
+
 Sync flags:
   --folder NAME      Instapaper folder to mirror: unread (default) or a
                      numeric id from 'samling folders'
@@ -176,8 +182,9 @@ https://www.instapaper.com/developers/applications/create, then pick one):
   Then:     samling sync && samling pick 3
 
 State lives in ~/.samling (override with SAMLING_HOME).
-Only 'sync', 'login' and 'folders' talk to Instapaper. 'pick' and 'list' fetch
-nothing but the picked articles' own addresses, to check the links.
+Only 'sync', 'login' and 'folders' talk to Instapaper. 'update' asks the Go
+module proxy for the latest version. 'pick' and 'list' fetch nothing but the
+picked articles' own addresses, to check the links.
 `)
 }
 

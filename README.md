@@ -23,6 +23,11 @@ Homebrew clears macOS's quarantine flag for you, and for a downloaded binary run
 `xattr -d com.apple.quarantine samling` once. `samling version` says which
 build you have.
 
+To update, use whichever you installed with: `brew upgrade samling`,
+`samling update` for a `go install` copy (it needs Go on your PATH), or a fresh
+download from Releases. For a `go install` copy, `samling update --check` reports
+whether there's a newer version without installing it.
+
 ## Set up
 
 1. Create an Instapaper application at
@@ -110,6 +115,7 @@ article. For three articles kept at least once, put the count first:
 | `samling survivors [N]` | Articles you've kept, most-kept first |
 | `samling undo` | Put the last pick back (before the next sync) |
 | `samling folders` | List your folder ids |
+| `samling update` | Install the latest version with `go install`; `--check` only reports |
 | `samling version` | Print the version |
 | `samling help` | Usage and flags |
 
